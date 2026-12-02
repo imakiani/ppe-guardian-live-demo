@@ -1,0 +1,10 @@
+[
+  {"id": "berdsk",      "name": "Berdsk",      "tz": "UTC+7", "ivideon": "100-g6cfMWcV45z1bf4aWv5FVP"},
+  {"id": "ulyanovsk",   "name": "Ulyanovsk",   "tz": "UTC+4", "ivideon": "100-pkNB4tNiXPmlDx7VidXMjv"},
+  {"id": "ufa",         "name": "Ufa",         "tz": "UTC+5", "ivideon": "100-4YM0QV59k6FaMyCOvbNaZW"},
+  {"id": "tyumen",      "name": "Tyumen",      "tz": "UTC+5", "ivideon": "100-AYUc0EdD3lMupUv9UnLa3n"},
+  {"id": "zelenograd",  "name": "Zelenograd",  "tz": "UTC+3", "ivideon": "100-3f1933bc335aed64e3a0a0ead67bca0e"},
+  {"id": "murmansk",    "name": "Murmansk",    "tz": "UTC+3", "ivideon": "100-EDTeURfQwbVi6eLp3Qssns"},
+  {"id": "sochi",       "name": "Sochi",       "tz": "UTC+3", "ivideon": "100-87c76f1a6f3b3e7097c0ac0aec2e891c"},
+  {"id": "cherepovets", "name": "Cherepovets", "tz": "UTC+3", "ivideon": "100-vM8WFBmD2WmocVCOQSkx3n"}
+]
