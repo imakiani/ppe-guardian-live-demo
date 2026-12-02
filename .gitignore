@@ -3,6 +3,7 @@ models/
 *.onnx
 *.engine
 web/live/
+recordings/
 check/
 __pycache__/
 *.log

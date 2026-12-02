@@ -12,6 +12,7 @@ fetches the latest frame of each kitchen in cameras.json, runs the PPE detector
 The trained model weights are not part of this repository.
 """
 import json, os, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,8 +26,9 @@ from PIL import Image, ImageDraw, ImageFont
 from ultralytics import YOLO
 
 MODEL_PATH = os.environ.get("MODEL_PATH", "models/ppe_model.pt")
-CONF = float(os.environ.get("CONF", "0.35"))
-INTERVAL = float(os.environ.get("INTERVAL", "4"))
+CONF = float(os.environ.get("CONF", "0.30"))
+IMGSZ = int(os.environ.get("IMGSZ", "1280"))
+INTERVAL = float(os.environ.get("INTERVAL", "2"))
 COOLDOWN = 60
 CAMS = json.load(open(os.path.join(HERE, "cameras.json")))
 URL = "https://openapi-alpha.ivideon.com/cameras/{}:0/live_preview?op=GET&access_token=public&q=2"
@@ -52,14 +54,24 @@ def write_json(path, data):
     json.dump(data, open(tmp, "w"))
     os.replace(tmp, path)
 
+def fetch_safe(cam):
+    try:
+        return fetch(cam["ivideon"])
+    except Exception as e:
+        return e
+
+pool = ThreadPoolExecutor(len(CAMS))
 while True:
-    for cam in CAMS:
+    frames = list(pool.map(fetch_safe, CAMS))      # all kitchens at once: each is checked every few seconds
+    for cam, data in zip(CAMS, frames):
         cid = cam["id"]
         try:
-            img = cv2.imdecode(np.frombuffer(fetch(cam["ivideon"]), np.uint8), cv2.IMREAD_COLOR)
+            if isinstance(data, Exception):
+                raise data
+            img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
             if img is None:
                 raise ValueError("no image (kitchen camera offline)")
-            r = model.predict(img, conf=CONF, imgsz=1024, verbose=False)[0]
+            r = model.predict(img, conf=CONF, imgsz=IMGSZ, verbose=False)[0]
             counts, violations = {}, []
             pil = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
             d = ImageDraw.Draw(pil)

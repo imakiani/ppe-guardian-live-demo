@@ -1,0 +1,1 @@
+{"kitchen": "Ulyanovsk", "seconds": 30.0, "frames": 750, "violation_seconds": 2.4, "detections": {"glove": 787, "no_mask": 104, "no_glove": 16, "hairnet": 7}}

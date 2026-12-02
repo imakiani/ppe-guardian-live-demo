@@ -23,6 +23,9 @@ The full product (not in this demo repository) adds zones and rules per camera, 
 - Kitchen tiles outlined in red while a violation is in view
 - Incident log with evidence snapshots (click to enlarge)
 - Live counters: kitchens online, violations in view, PPE items detected, incidents logged
+- **Recorded clips:** 30 s of real kitchen video from the public streams, with the PPE model run on every frame (boxes held briefly so they don't flicker, and a PPE VIOLATION banner when a missing item persists for about a second). Record and annotate new clips with `annotate_clip.py`.
+
+![Recorded clip: Tyumen kitchen](docs/clip_tyumen.jpg)
 
 ## How it works
 

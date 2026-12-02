@@ -46,6 +46,16 @@ h1 span{color:var(--accent)}
 footer{margin-top:18px;color:var(--ink-3);font-size:12px;display:grid;gap:4px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;padding:20px;z-index:9}
 .modal.on{display:grid}.modal img{max-width:100%;max-height:90vh;border-radius:10px}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.clip{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.clip video{width:100%;aspect-ratio:16/9;display:block;background:#000;cursor:zoom-in}
+.clip .info{padding:10px 14px;display:grid;gap:6px}
+.clip .info b{font-size:14px}
+.clip .info .chips{justify-content:flex-start}
+.sec{font-size:15px;margin:22px 0 0;display:flex;gap:10px;align-items:baseline}
+.sec span{color:var(--ink-3);font-size:12.5px;font-weight:400}
+.modal video{max-width:100%;max-height:90vh;border-radius:10px}
+@media (max-width:1200px){.clips{grid-template-columns:1fr}}
 @media (max-width:1200px){.main{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -65,11 +75,13 @@ footer{margin-top:18px;color:var(--ink-3);font-size:12px;display:grid;gap:4px}
   <div class="grid" id="grid"></div>
   <div class="card"><h2>Incidents (evidence snapshots)</h2><ul class="feed" id="feed"><li class="empty">No incidents yet</li></ul></div>
 </div>
+<h2 class="sec">Recorded clips <span>30 s of real kitchen video, the PPE model runs on every frame · click to enlarge</span></h2>
+<div class="clips" id="clips"></div>
 <footer>
   <div>Footage: live public kitchen cameras published by Dodo Pizza on Ivideon. Detection: PPE model (glove, hairnet, mask and their absence) running on our GPU. One frame per kitchen every few seconds.</div>
   <div>PPE Guardian by Ahsan Hameed Kayani</div>
 </footer>
-<div class="modal" id="modal"><img alt="Enlarged view"></div>
+<div class="modal" id="modal"><img alt="Enlarged view"><video muted loop playsinline controls hidden></video></div>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -84,8 +96,22 @@ function tile(id){
   $('#grid').appendChild(t);
   return tiles[id] = t;
 }
-function zoom(src){ $('#modal img').src = src; $('#modal').classList.add('on'); }
-$('#modal').onclick = () => $('#modal').classList.remove('on');
+function zoom(src, video){
+  const img = $('#modal img'), vid = $('#modal video');
+  img.hidden = !!video; vid.hidden = !video;
+  if (video) { vid.src = src; vid.play().catch(() => {}); } else { vid.pause(); img.src = src; }
+  $('#modal').classList.add('on');
+}
+$('#modal').onclick = e => { if (e.target.tagName !== 'VIDEO') { $('#modal').classList.remove('on'); $('#modal video').pause(); } };
+// recorded clips: annotated by annotate_clip.py, summaries in clips/<id>.json
+const CLIPS = ['tyumen', 'berdsk', 'ulyanovsk'];
+Promise.all(CLIPS.map(id => fetch(`clips/${id}.json`).then(r => r.json()).then(j => [id, j]).catch(() => null))).then(list => {
+  $('#clips').innerHTML = list.filter(Boolean).map(([id, j]) => `<div class="clip">
+    <video src="clips/${id}.mp4" poster="clips/${id}_poster.jpg" muted loop playsinline autoplay onclick="zoom(this.getAttribute('src'), true)"></video>
+    <div class="info"><b>${j.kitchen} · ${j.seconds} s</b>
+      <div class="chips">${Object.entries(j.detections).map(([k, v]) => `<span class="chip ${k.startsWith('no_') ? 'no' : ''}">${k.replace('_', ' ').toUpperCase()} · ${v} frames</span>`).join('')}</div>
+      <small class="sub">Violation on screen for ${j.violation_seconds} s of ${j.seconds} s</small></div></div>`).join('');
+});
 async function refresh(){
   let st, inc = [];
   try { st = await (await fetch('live/status.json?t=' + Date.now(), {cache: 'no-store'})).json(); } catch { return; }

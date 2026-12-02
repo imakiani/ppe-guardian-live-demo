@@ -1,0 +1,1 @@
+{"kitchen": "Berdsk", "seconds": 30.0, "frames": 750, "violation_seconds": 7.8, "detections": {"glove": 357, "no_mask": 189, "no_hairnet": 11, "hairnet": 4}}

@@ -1,0 +1,1 @@
+{"kitchen": "Tyumen", "seconds": 30.0, "frames": 600, "violation_seconds": 23.6, "detections": {"no_mask": 398, "glove": 282, "no_hairnet": 137, "hairnet": 55}}
