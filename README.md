@@ -4,6 +4,8 @@ PPE Guardian turns the CCTV cameras a kitchen already has into a live food-safet
 
 This repository is a **live demo** that runs the PPE model on real, public kitchen cameras: Dodo Pizza publishes live views of its kitchens on Ivideon, and the demo analyses eight of them.
 
+**Demo video (72 s):** [docs/demo.mp4](docs/demo.mp4)
+
 ![Live dashboard](docs/dashboard.png)
 
 ## Problem
